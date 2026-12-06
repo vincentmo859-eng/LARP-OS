@@ -1,0 +1,26 @@
+name: Offline smoke check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/offline.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start browser and serve under the repository path
+        run: |
+          mkdir -p /tmp/larp-site
+          ln -s "$GITHUB_WORKSPACE" /tmp/larp-site/LARP-OS
+          python3 -m http.server 8741 --bind 127.0.0.1 --directory /tmp/larp-site >/tmp/larp-server.log 2>&1 &
+          echo $! >/tmp/larp-server.pid
+          google-chrome --headless=new --no-sandbox --enable-unsafe-swiftshader --remote-debugging-port=9222 --user-data-dir=/tmp/larp-test --window-size=1366,1000 about:blank >/tmp/larp-chrome.log 2>&1 &
+          for i in {1..30}; do curl -sf http://localhost:9222/json/list >/dev/null && break; sleep 1; done
+          node .github/offline-check.mjs

@@ -1,0 +1,6 @@
+importScripts('./release.js');
+const core=["index.html", "os.css", "launcher.js", "catalog.js", "release.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apps/gaffer.html", "apps/macro.html", "apps/pressbox.html", "apps/china.html", "apps/atlas.html", "apps/boardroom.html", "apps/dynasty.html", "apps/alpha.html", "apps/touchline-iq.html", "apps/saltcrown.html", "apps/mathscout.html", "apps/davidson.html", "apps/altitude.html"];
+self.addEventListener('install',e=>e.waitUntil((async()=>{let c=await caches.open(CACHE_NAME);await c.addAll(core.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith((async()=>{let c=await caches.open(CACHE_NAME),u=new URL(e.request.url),k=u.href===self.registration.scope?new URL('index.html',self.registration.scope).href:e.request;let hit=await c.match(k,{ignoreSearch:true});return hit||fetch(e.request)})())});
+// larpos-v1-a3b0f672a48f
